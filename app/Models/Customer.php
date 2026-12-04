@@ -20,6 +20,7 @@ class Customer extends Model
         return [
             'customer_code' => 'integer',
             'remaining_payment' => 'decimal:2',
+            'less_amount' => 'decimal:2',
             'login_password' => 'encrypted',
         ];
     }
@@ -37,6 +38,7 @@ class Customer extends Model
             'name' => $this->user->name,
             'phone' => $this->phone,
             'remaining' => $this->remaining_payment,
+            'less' => $this->less_amount,
             'update_url' => route('admin.customers.update', $this),
             'delete_url' => route('admin.customers.destroy', $this),
         ];

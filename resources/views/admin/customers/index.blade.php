@@ -99,46 +99,46 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[1000px] text-left text-sm">
-                    <thead class="bg-navy-50 text-xs uppercase tracking-wider text-navy-700/70">
+                <table class="w-full whitespace-nowrap text-left text-sm">
+                    <thead class="bg-navy-50 text-xs uppercase tracking-wide text-navy-700/70">
                         <tr>
-                            <th scope="col" class="px-5 py-4 font-semibold">Customer ID</th>
-                            <th scope="col" class="px-5 py-4 font-semibold">Name</th>
-                            <th scope="col" class="px-5 py-4 font-semibold">Phone</th>
-                            <th scope="col" class="px-5 py-4 font-semibold">Email</th>
-                            <th scope="col" class="px-5 py-4 font-semibold">Password</th>
-                            <th scope="col" class="px-5 py-4 text-right font-semibold">Remaining payment</th>
-                            <th scope="col" class="px-5 py-4 font-semibold">Added</th>
-                            <th scope="col" class="px-5 py-4 text-center font-semibold">Action</th>
+                            <th scope="col" class="px-3.5 py-3.5 font-semibold">ID</th>
+                            <th scope="col" class="px-3.5 py-3.5 font-semibold">Name</th>
+                            <th scope="col" class="px-3.5 py-3.5 font-semibold">Phone</th>
+                            <th scope="col" class="px-3.5 py-3.5 font-semibold">Email</th>
+                            <th scope="col" class="px-3.5 py-3.5 font-semibold">Password</th>
+                            <th scope="col" class="px-3.5 py-3.5 text-right font-semibold">Remaining</th>
+                            <th scope="col" class="px-3.5 py-3.5 text-right font-semibold">Less</th>
+                            <th scope="col" class="px-3.5 py-3.5 text-center font-semibold">Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-navy-100">
                         @foreach ($customers as $customer)
                             <tr class="transition-colors hover:bg-cream"
                                 data-customer="{{ json_encode($customer->actionData()) }}">
-                                <td class="px-5 py-4 font-mono font-semibold text-navy-800">{{ $customer->customer_code }}</td>
-                                <td class="px-5 py-4 font-semibold text-navy-800">{{ $customer->user->name }}</td>
-                                <td class="px-5 py-4 text-navy-700">{{ $customer->phone }}</td>
-                                <td class="px-5 py-4 text-navy-700">{{ $customer->user->email }}</td>
-                                <td class="px-5 py-4 font-mono text-navy-800">{{ $customer->login_password }}</td>
+                                <td class="px-3.5 py-3.5 font-mono font-semibold text-navy-800">{{ $customer->customer_code }}</td>
+                                <td class="px-3.5 py-3.5 font-semibold text-navy-800">{{ $customer->user->name }}</td>
+                                <td class="px-3.5 py-3.5 text-navy-700">{{ $customer->phone }}</td>
+                                <td class="px-3.5 py-3.5 text-navy-700">{{ $customer->user->email }}</td>
+                                <td class="px-3.5 py-3.5 font-mono text-navy-800">{{ $customer->login_password }}</td>
                                 <td @class([
-                                    'px-5 py-4 text-right font-semibold',
+                                    'px-3.5 py-3.5 text-right font-semibold',
                                     'text-comb-500' => $customer->remaining_payment > 0,
                                     'text-emerald-600' => $customer->remaining_payment == 0,
                                 ])>Rs {{ number_format($customer->remaining_payment, 2) }}</td>
-                                <td class="px-5 py-4 text-navy-700/70">{{ $customer->created_at->format('j M Y') }}</td>
-                                <td class="px-5 py-4">
-                                    <div class="flex items-center justify-center gap-1">
+                                <td class="px-3.5 py-3.5 text-right font-semibold text-navy-700">Rs {{ number_format($customer->less_amount, 2) }}</td>
+                                <td class="px-3.5 py-3.5">
+                                    <div class="flex items-center justify-center gap-0.5">
                                         <a href="{{ route('admin.customers.show', $customer) }}" data-action="view" title="View" aria-label="View {{ $customer->user->name }}"
-                                           class="rounded-xl p-2 text-navy-500 transition-colors hover:bg-navy-50 hover:text-navy-800">
+                                           class="rounded-xl p-1.5 text-navy-500 transition-colors hover:bg-navy-50 hover:text-navy-800">
                                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                                         </a>
                                         <button type="button" data-action="edit" title="Edit" aria-label="Edit {{ $customer->user->name }}"
-                                                class="rounded-xl p-2 text-ember-600 transition-colors hover:bg-ember-300/20">
+                                                class="rounded-xl p-1.5 text-ember-600 transition-colors hover:bg-ember-300/20">
                                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.9 3.6a2.1 2.1 0 0 1 3 3L8 18.5 4 20l1.5-4L16.9 3.6Z"/></svg>
                                         </button>
                                         <button type="button" data-action="delete" title="Delete" aria-label="Delete {{ $customer->user->name }}"
-                                                class="rounded-xl p-2 text-comb-500 transition-colors hover:bg-comb-500/10">
+                                                class="rounded-xl p-1.5 text-comb-500 transition-colors hover:bg-comb-500/10">
                                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>
                                         </button>
                                     </div>

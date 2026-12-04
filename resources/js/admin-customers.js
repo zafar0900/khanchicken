@@ -79,6 +79,7 @@ function openForm(customer = null) {
         form.elements.name.value = customer.name;
         form.elements.phone.value = customer.phone;
         form.elements.remaining_payment.value = customer.remaining;
+        form.elements.less_amount.value = customer.less;
     }
 
     openModal(formModal);

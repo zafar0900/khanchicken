@@ -301,3 +301,30 @@ it('does not match every customer on the shared email domain', function () {
     expect(namesOn($this->get('/admin/customers?search=chicken')))->toBe([])
         ->and(namesOn($this->get('/admin/customers?search=sanamalik.100003@khanchicken.com')))->toBe(['Sana Malik']);
 });
+
+it('saves less as 0 when it is left out', function () {
+    $this->actingAs($this->admin)->postJson('/admin/customers', customerData())->assertOk();
+
+    expect(Customer::first()->less_amount)->toBe('0.00');
+});
+
+it('saves, updates and shows the less amount', function () {
+    $this->actingAs($this->admin)->postJson('/admin/customers', customerData(['less_amount' => '250']));
+    $customer = Customer::first();
+
+    expect($customer->less_amount)->toBe('250.00');
+
+    $this->get('/admin/customers')->assertSee('Less')->assertSee('Rs 250.00');
+
+    $this->putJson("/admin/customers/{$customer->customer_code}", customerData(['less_amount' => '75.5']))->assertOk();
+
+    expect($customer->fresh()->less_amount)->toBe('75.50');
+    $this->get("/admin/customers/{$customer->customer_code}")->assertSee('Rs 75.50');
+});
+
+it('rejects a negative or non numeric less amount', function () {
+    $this->actingAs($this->admin);
+
+    $this->postJson('/admin/customers', customerData(['less_amount' => '-1']))->assertStatus(422)->assertJsonValidationErrors('less_amount');
+    $this->postJson('/admin/customers', customerData(['less_amount' => 'abc']))->assertStatus(422)->assertJsonValidationErrors('less_amount');
+});

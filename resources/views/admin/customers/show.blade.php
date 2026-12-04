@@ -56,6 +56,10 @@
             <p class="mt-2 text-sm text-navy-100/70">
                 {{ $paid ? 'Nothing left to collect from this customer.' : 'Still to be collected from this customer.' }}
             </p>
+            <div class="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-sm">
+                <span class="text-navy-100/70">Less</span>
+                <span class="font-semibold">Rs {{ number_format($customer->less_amount, 2) }}</span>
+            </div>
         </section>
 
         <section data-animate class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy-100 sm:p-8">

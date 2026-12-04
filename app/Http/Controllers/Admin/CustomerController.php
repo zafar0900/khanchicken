@@ -96,6 +96,7 @@ class CustomerController extends Controller
                 $customer->customer_code = $code;
                 $customer->phone = $validatedData['phone'];
                 $customer->remaining_payment = $validatedData['remaining_payment'];
+                $customer->less_amount = $validatedData['less_amount'] ?? 0;
                 $customer->login_password = $password;
                 $customer->save();
 
@@ -131,6 +132,7 @@ class CustomerController extends Controller
 
                 $customer->phone = $validatedData['phone'];
                 $customer->remaining_payment = $validatedData['remaining_payment'];
+                $customer->less_amount = $validatedData['less_amount'] ?? 0;
                 $customer->save();
             });
 
@@ -183,6 +185,7 @@ class CustomerController extends Controller
                 Rule::unique('customers', 'phone')->ignore($customer?->id),
             ],
             'remaining_payment' => 'required|numeric|min:0|max:9999999999',
+            'less_amount' => 'nullable|numeric|min:0|max:9999999999',
         ], [
             'phone.regex' => 'Enter a valid phone number, digits only.',
             'phone.unique' => 'A customer with this phone number already exists.',

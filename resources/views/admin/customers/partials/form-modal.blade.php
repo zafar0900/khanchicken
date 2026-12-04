@@ -34,13 +34,24 @@
                 <p data-error="phone" class="mt-1.5 hidden text-sm text-comb-500"></p>
             </div>
 
-            <div>
-                <label for="remaining_payment" class="text-sm font-semibold">Remaining payment</label>
-                <div class="relative">
-                    <span class="pointer-events-none absolute bottom-0 left-4 top-2 flex items-center text-sm font-semibold text-navy-700/60">Rs</span>
-                    <input id="remaining_payment" name="remaining_payment" type="number" inputmode="decimal" min="0" step="0.01" required class="{{ $inputClass }} !pl-12" placeholder="0.00">
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="remaining_payment" class="text-sm font-semibold">Remaining payment</label>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute bottom-0 left-4 top-2 flex items-center text-sm font-semibold text-navy-700/60">Rs</span>
+                        <input id="remaining_payment" name="remaining_payment" type="number" inputmode="decimal" min="0" step="0.01" required class="{{ $inputClass }} !pl-12" placeholder="0.00">
+                    </div>
+                    <p data-error="remaining_payment" class="mt-1.5 hidden text-sm text-comb-500"></p>
                 </div>
-                <p data-error="remaining_payment" class="mt-1.5 hidden text-sm text-comb-500"></p>
+
+                <div>
+                    <label for="less_amount" class="text-sm font-semibold">Less</label>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute bottom-0 left-4 top-2 flex items-center text-sm font-semibold text-navy-700/60">Rs</span>
+                        <input id="less_amount" name="less_amount" type="number" inputmode="decimal" min="0" step="0.01" value="0" class="{{ $inputClass }} !pl-12">
+                    </div>
+                    <p data-error="less_amount" class="mt-1.5 hidden text-sm text-comb-500"></p>
+                </div>
             </div>
         </div>
 
