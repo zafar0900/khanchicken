@@ -6,6 +6,70 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Bricolage Grotesque', 'Inter', ui-sans-serif, sans-serif;
+
+    --color-navy-50: #eef4fa;
+    --color-navy-100: #d6e3f1;
+    --color-navy-300: #7f9fc2;
+    --color-navy-500: #1f5288;
+    --color-navy-700: #123b63;
+    --color-navy-800: #0d2e4f;
+    --color-navy-900: #08203a;
+
+    --color-ember-300: #fbc47e;
+    --color-ember-400: #f9a94a;
+    --color-ember-500: #f7941d;
+    --color-ember-600: #db7a0a;
+
+    --color-comb-500: #e03a3e;
+
+    --color-cream: #fff8ef;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    @apply bg-cream text-navy-800 font-sans antialiased;
+}
+
+.word-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.08em;
+}
+
+.word-mask > span {
+    display: inline-block;
+}
+
+.grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.tilt-card {
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.btn-primary {
+    @apply inline-flex items-center gap-2 rounded-full bg-ember-500 px-7 py-3.5 font-semibold text-white shadow-lg shadow-ember-500/30 transition hover:bg-ember-600 focus:outline-none focus-visible:ring-4 focus-visible:ring-ember-300;
+}
+
+.btn-ghost {
+    @apply inline-flex items-center gap-2 rounded-full border-2 border-navy-700/15 px-7 py-3 font-semibold text-navy-700 transition hover:border-navy-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-navy-100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
 }
