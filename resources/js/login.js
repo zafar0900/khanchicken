@@ -16,7 +16,7 @@ if (canvas && canvas.offsetParent !== null) {
 }
 
 if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    gsap.timeline({ defaults: { ease: 'power3.out' } })
+    gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'opacity,transform' } })
         .from('[data-login-card] > *', { y: 30, opacity: 0, duration: 0.7, stagger: 0.08 })
         .from('[data-field]', { y: 20, opacity: 0, duration: 0.5, stagger: 0.07 }, '-=0.4')
         .from('[data-login-intro] > *', { x: -40, opacity: 0, duration: 0.8, stagger: 0.15 }, 0.2);

@@ -20,14 +20,9 @@
         </ul>
 
         <div class="hidden items-center gap-3 md:flex">
-            @auth
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn-ghost !py-2.5">Log out</button>
-                </form>
-            @else
-                <a href="{{ route('login') }}" class="btn-ghost !py-2.5">Log in</a>
-            @endauth
+            @if (auth()->user()?->isAdmin())
+                <a href="{{ route('admin.dashboard') }}" class="btn-ghost !py-2.5">Dashboard</a>
+            @endif
             <a href="#cuts" class="btn-primary !py-3">Order now</a>
         </div>
 
@@ -42,13 +37,8 @@
                 <li><a href="{{ $link['href'] }}" class="block rounded-lg px-3 py-2.5 hover:bg-navy-50">{{ $link['label'] }}</a></li>
             @endforeach
         </ul>
-        @auth
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="btn-ghost w-full justify-center">Log out</button>
-            </form>
-        @else
-            <a href="{{ route('login') }}" class="btn-ghost w-full justify-center">Log in</a>
-        @endauth
+        @if (auth()->user()?->isAdmin())
+            <a href="{{ route('admin.dashboard') }}" class="btn-ghost w-full justify-center">Dashboard</a>
+        @endif
     </div>
 </header>

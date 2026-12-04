@@ -13,7 +13,6 @@
                 <li><a href="#cuts" class="hover:text-ember-400">Our cuts</a></li>
                 <li><a href="#why" class="hover:text-ember-400">Why Khan</a></li>
                 <li><a href="#how" class="hover:text-ember-400">How it works</a></li>
-                <li><a href="{{ route('login') }}" class="hover:text-ember-400">Log in</a></li>
             </ul>
         </div>
 

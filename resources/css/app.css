@@ -31,6 +31,14 @@ html {
     scroll-behavior: smooth;
 }
 
+/* Tailwind 4 dropped the hand cursor on buttons, bring it back */
+@layer base {
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
 body {
     @apply bg-cream text-navy-800 font-sans antialiased;
 }
@@ -61,11 +69,11 @@ body {
 }
 
 .btn-primary {
-    @apply inline-flex items-center gap-2 rounded-full bg-ember-500 px-7 py-3.5 font-semibold text-white shadow-lg shadow-ember-500/30 transition hover:bg-ember-600 focus:outline-none focus-visible:ring-4 focus-visible:ring-ember-300;
+    @apply inline-flex items-center gap-2 rounded-full bg-ember-500 px-7 py-3.5 font-semibold text-white shadow-lg shadow-ember-500/30 transition-colors hover:bg-ember-600 focus:outline-none focus-visible:ring-4 focus-visible:ring-ember-300;
 }
 
 .btn-ghost {
-    @apply inline-flex items-center gap-2 rounded-full border-2 border-navy-700/15 px-7 py-3 font-semibold text-navy-700 transition hover:border-navy-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-navy-100;
+    @apply inline-flex items-center gap-2 rounded-full border-2 border-navy-700/15 px-7 py-3 font-semibold text-navy-700 transition-colors hover:border-navy-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-navy-100;
 }
 
 @media (prefers-reduced-motion: reduce) {

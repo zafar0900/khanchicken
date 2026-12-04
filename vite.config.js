@@ -10,6 +10,8 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/home.js',
                 'resources/js/login.js',
+                'resources/js/admin.js',
+                'resources/js/admin-customers.js',
             ],
             refresh: true,
         }),

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Log in | Khan Chicken')
+@section('title', 'Admin login | Khan Chicken')
 
 @push('scripts')
     @vite('resources/js/login.js')
@@ -18,8 +18,8 @@
                 </a>
 
                 <div data-login-intro>
-                    <h2 class="max-w-md font-display text-5xl font-extrabold leading-tight">Fresh cuts are one login away.</h2>
-                    <p class="mt-4 max-w-sm text-navy-100/80">Track your orders, save your favourite cuts and check out faster.</p>
+                    <h2 class="max-w-md font-display text-5xl font-extrabold leading-tight">Run the shop from one place.</h2>
+                    <p class="mt-4 max-w-sm text-navy-100/80">Manage products, orders and customers in the Khan Chicken admin panel.</p>
                 </div>
             </div>
         </aside>
@@ -30,8 +30,17 @@
                     <img src="{{ asset('assets/images/logo.png') }}" alt="Khan Chicken" class="h-14 w-auto">
                 </a>
 
-                <h1 class="mt-8 font-display text-4xl font-extrabold text-navy-800 lg:mt-0">Welcome back</h1>
-                <p class="mt-2 text-navy-700/70">Log in to your Khan Chicken account.</p>
+                <p class="mt-8 inline-flex rounded-full bg-navy-700 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white lg:mt-0">Admin panel</p>
+                <h1 class="mt-4 font-display text-4xl font-extrabold text-navy-800">Welcome back</h1>
+                <p class="mt-2 text-navy-700/70">Log in with your admin account to continue.</p>
+
+                @if (session('success'))
+                    <div role="status" class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">{{ session('success') }}</div>
+                @endif
+
+                @if (session('error'))
+                    <div role="alert" class="mt-6 rounded-2xl border border-comb-500/30 bg-comb-500/10 px-4 py-3 text-sm font-medium text-comb-500">{{ session('error') }}</div>
+                @endif
 
                 <div data-login-alert role="alert" class="mt-6 hidden rounded-2xl border border-comb-500/30 bg-comb-500/10 px-4 py-3 text-sm font-medium text-comb-500"></div>
 
