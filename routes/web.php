@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CustomerAnalyticsController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CustomerPaymentController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DataResetController;
 use App\Http\Controllers\Admin\SupplyController;
 use App\Http\Controllers\Admin\SupplyItemController;
 use App\Http\Controllers\Admin\SupplyPaymentController;
@@ -26,6 +27,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
+    Route::delete('/data', [DataResetController::class, 'destroy'])->name('data.destroy');
 
     Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
     Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');

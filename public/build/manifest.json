@@ -23,7 +23,7 @@
     "name": "site-nav"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DpwMWAw1.css",
+    "file": "assets/app-BhWw_NAF.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -32,11 +32,12 @@
     ]
   },
   "resources/js/admin-analytics.js": {
-    "file": "assets/admin-analytics-vj-jr9N6.js",
+    "file": "assets/admin-analytics-Ca5F9uAX.js",
     "name": "admin-analytics",
     "src": "resources/js/admin-analytics.js",
     "isEntry": true,
     "imports": [
+      "_index-I1jVCVBc.js",
       "_analytics-chart-C8Zstnwm.js"
     ]
   },

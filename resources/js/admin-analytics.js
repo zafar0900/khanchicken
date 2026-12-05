@@ -1,3 +1,4 @@
+import gsap from 'gsap';
 import { createAnalyticsChart, createLoader, fillTable } from './admin/analytics-chart';
 import { money, weight } from './admin/format';
 
@@ -81,3 +82,49 @@ form.addEventListener('submit', (event) => {
 });
 
 render(JSON.parse(document.querySelector('[data-analytics]').textContent));
+
+const resetModal = document.querySelector('[data-reset-modal]');
+const resetForm = resetModal.querySelector('[data-reset-form]');
+const resetAlert = resetModal.querySelector('[data-reset-alert]');
+const resetButton = resetForm.querySelector('button[type="submit"]');
+
+function closeReset() {
+    gsap.to(resetModal, { y: 16, opacity: 0, duration: 0.2, ease: 'power2.in', onComplete: () => resetModal.close() });
+}
+
+document.querySelector('[data-open-reset]').addEventListener('click', () => {
+    resetForm.reset();
+    resetButton.disabled = true;
+    resetAlert.classList.add('hidden');
+    resetModal.showModal();
+    gsap.fromTo(resetModal, { y: 24, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out' });
+    resetForm.confirm.focus();
+});
+
+resetModal.querySelector('[data-close-modal]').addEventListener('click', closeReset);
+resetModal.addEventListener('click', (event) => {
+    if (event.target === resetModal) closeReset();
+});
+
+// The delete button only wakes up once DELETE is typed exactly
+resetForm.confirm.addEventListener('input', () => {
+    resetButton.disabled = resetForm.confirm.value.trim() !== 'DELETE';
+});
+
+resetForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (resetButton.disabled) return;
+
+    resetButton.disabled = true;
+    resetAlert.classList.add('hidden');
+
+    try {
+        const { data } = await window.axios.delete(resetForm.action, { data: { confirm: resetForm.confirm.value.trim() } });
+        window.location.href = data.redirect_url;
+    } catch (error) {
+        const errors = error.response?.data?.errors;
+        resetAlert.textContent = errors ? Object.values(errors)[0][0] : error.response?.data?.message ?? 'Something went wrong. Please try again.';
+        resetAlert.classList.remove('hidden');
+        resetButton.disabled = false;
+    }
+});

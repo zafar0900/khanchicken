@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\Customer;
+use App\Models\CustomerPayment;
 use App\Models\Supply;
+use App\Models\SupplyItem;
 use App\Models\User;
 use Database\Seeders\AdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -133,4 +135,35 @@ it('rejects a to date before the from date', function () {
     $this->getJson('/admin/analytics?from=2026-12-10&to=2026-12-01')
         ->assertStatus(422)
         ->assertJsonValidationErrors('to');
+});
+
+it('deletes every customer, supply and payment but keeps the admin', function () {
+    overallSupply($this, '2026-12-08', 10, 20);
+    $this->postJson("/admin/customers/{$this->ahmed->customer_code}/payments", ['amount' => '1000']);
+
+    $this->deleteJson('/admin/data', ['confirm' => 'DELETE'])
+        ->assertOk()
+        ->assertJson(['success' => true]);
+
+    expect(Customer::count())->toBe(0)
+        ->and(Supply::count())->toBe(0)
+        ->and(SupplyItem::count())->toBe(0)
+        ->and(CustomerPayment::count())->toBe(0)
+        ->and(User::pluck('email')->all())->toBe(['admin@gmail.com']);
+
+    $this->get('/admin/analytics')->assertOk()->assertSee('Delete all data');
+});
+
+it('keeps the data unless DELETE is typed', function () {
+    $this->deleteJson('/admin/data', ['confirm' => 'delete'])->assertStatus(422)->assertJsonValidationErrors('confirm');
+    $this->deleteJson('/admin/data')->assertStatus(422);
+
+    expect(Customer::count())->toBe(1);
+});
+
+it('lets only admins delete the data', function () {
+    auth()->logout();
+
+    $this->deleteJson('/admin/data', ['confirm' => 'DELETE'])->assertUnauthorized();
+    expect(Customer::count())->toBe(1);
 });
