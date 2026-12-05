@@ -92,7 +92,7 @@ it('lists customers in the table', function () {
         ->assertSee('100001')
         ->assertSee('Ahmed Khan')
         ->assertSee('ahmedkhan.100001@khanchicken.com')
-        ->assertDontSee('Rs 1,500.50');
+        ->assertSee('Rs 1,500.50');
 });
 
 it('does not let customers into the admin customers page', function () {
@@ -121,7 +121,7 @@ it('shows the password and summary cards on the customers page', function () {
         ->assertOk()
         ->assertSee(Customer::first()->login_password)
         ->assertDontSee('Add customers and keep track of what they still owe')
-        ->assertSeeInOrder(['Total customers', '2', 'Total remaining', 'Rs 0.00'])
+        ->assertSeeInOrder(['Total customers', '2', 'Total remaining', 'Rs 1,500.50', 'Total current remaining', 'Rs 0.00'])
         ->assertDontSee('>Payment pending</h2>', false)
         ->assertDontSee('>Fully paid</h2>', false);
 });
@@ -285,21 +285,70 @@ it('sorts customers', function () {
         ->and(namesOn($this->get('/admin/customers?sort=name&search=a')))->toBe(['Ahmed Khan', 'Bilal Hussain', 'Sana Malik']);
 });
 
-it('shows what each customer still owes for supplies, like their own page', function () {
+it('shows the total remaining and the current remaining apart', function () {
     seedCustomers($this);
     supplyTo($this, 'Bilal Hussain', 90);
     $bilal = Customer::whereRelation('user', 'name', 'Bilal Hussain')->first();
     $this->postJson("/admin/customers/{$bilal->customer_code}/payments", ['amount' => '2000']);
 
-    // 90 kg x 300 = 27,000, less the 2,000 paid. The opening 1,500 and 24,750 are not supplies
+    // Current remaining: 90 kg x 300 = 27,000, less the 2,000 paid. Total adds the 1,500 and 24,750 typed in when they were added
     $response = $this->get('/admin/customers');
     $remaining = $response->viewData('customers')->getCollection()->mapWithKeys(fn ($c) => [$c->user->name => (float) $c->supply_remaining])->all();
 
     expect($remaining)->toBe(['Sana Malik' => 0.0, 'Bilal Hussain' => 25000.0, 'Ahmed Khan' => 0.0])
         ->and($bilal->supplyTotals()['remaining'])->toEqual(25000)
-        ->and($response->viewData('totalRemaining'))->toEqual(25000);
+        ->and($response->viewData('totalCurrentRemaining'))->toEqual(25000)
+        ->and($response->viewData('totalRemaining'))->toEqual(1500 + 24750 + 25000);
 
-    $response->assertSee('Rs 25,000.00');
+    $response->assertSee('>Total remaining</th>', false)
+        ->assertSee('>Current remaining</th>', false)
+        ->assertSeeInOrder(['Total remaining', 'Rs 51,250.00', 'Total current remaining', 'Rs 25,000.00'])
+        ->assertSeeInOrder(['Bilal Hussain', 'Rs 25,000.00', 'Rs 25,000.00'])
+        ->assertSeeInOrder(['Sana Malik', 'Rs 24,750.00', 'Rs 0.00']);
+});
+
+it('takes payments off supplies first and the rest off the total remaining', function () {
+    $this->actingAs($this->admin)->postJson('/admin/customers', customerData(['name' => 'Malik', 'remaining_payment' => '1000']));
+    $malik = Customer::first();
+    $pay = fn ($amount) => $this->postJson("/admin/customers/{$malik->customer_code}/payments", ['amount' => $amount]);
+    $remaining = fn () => array_intersect_key($malik->fresh()->supplyTotals(), array_flip(['remaining', 'total_remaining']));
+
+    // 1,000 entered with the customer and a supply worth 500 (2 kg x 250)
+    $this->postJson('/admin/supplies', [
+        'supply_date' => now()->toDateString(), 'driver_name' => 'Usman', 'supply_rate' => '250',
+        'supply_weight' => '100', 'farmer_name' => 'Rashid', 'farmer_rate' => '200',
+    ]);
+    $supply = \App\Models\Supply::latest('id')->first();
+    $this->postJson("/admin/supplies/{$supply->id}/items", ['customer_id' => $malik->id, 'weight' => '2', 'less_amount' => '0']);
+    expect($remaining())->toEqual(['remaining' => 500, 'total_remaining' => 1500]);
+
+    $pay('500')->assertOk();
+    expect($remaining())->toEqual(['remaining' => 0, 'total_remaining' => 1000]);
+
+    // Nothing left on supplies, so the extra 100 comes off the total
+    $pay('100')->assertOk();
+    expect($remaining())->toEqual(['remaining' => 0, 'total_remaining' => 900])
+        ->and($malik->payments()->latest('id')->first()->opening_amount)->toBe('100.00')
+        ->and($malik->fresh()->supplyTotals()['paid'])->toEqual(600);
+
+    $pay('900.01')->assertStatus(422)->assertJsonValidationErrors(['amount' => 'total remaining Rs 900.00']);
+
+    // A new supply only adds to the current remaining, the 100 already paid stays put
+    $this->putJson("/admin/supplies/{$supply->id}/items/".$malik->supplyItems()->first()->id, ['weight' => '3', 'less_amount' => '0'])->assertOk();
+    expect($remaining())->toEqual(['remaining' => 250, 'total_remaining' => 1150]);
+
+    // Splits a payment that covers both
+    $pay('300')->assertOk();
+    expect($malik->payments()->latest('id')->first()->opening_amount)->toBe('50.00')
+        ->and($remaining())->toEqual(['remaining' => 0, 'total_remaining' => 850]);
+
+    $this->get("/admin/customers/{$malik->customer_code}?tab=payments")
+        ->assertSee('Earlier remaining')
+        ->assertSee('Supplies Rs 250.00');
+
+    // 150 of the entered 1,000 is paid, so it can't be lowered under that
+    $this->putJson("/admin/customers/{$malik->customer_code}", customerData(['name' => 'Malik', 'remaining_payment' => '100']))
+        ->assertStatus(422)->assertJsonValidationErrors('remaining_payment');
 });
 
 it('searches by name and shows a no match message', function () {

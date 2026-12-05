@@ -68,7 +68,8 @@ class Customer extends Model
         });
     }
 
-    // Paid adds up money marked on single supplies and payments added against the total
+    // Current remaining is what the supplies still owe. Total remaining adds what is left of the
+    // remaining entered when the customer was added. Paid counts every rupee received.
     public function supplyTotals(): array
     {
         $items = $this->supplyItems()->join('supplies', 'supplies.id', '=', 'supply_items.supply_id');
@@ -76,30 +77,46 @@ class Customer extends Model
         $weight = (float) (clone $items)->sum('supply_items.weight');
         $payment = (float) (clone $items)->sum(DB::raw(SupplyItem::PAYMENT_SQL));
         $less = (float) (clone $items)->sum(DB::raw('ROUND(supply_items.weight * supply_items.less_amount, 2)'));
-        $paid = (float) (clone $items)->sum('supply_items.paid_amount') + (float) $this->payments()->whereNull('supply_item_id')->sum('amount');
+        $rowPaid = (float) (clone $items)->sum('supply_items.paid_amount');
+
+        $lump = $this->payments()->whereNull('supply_item_id')
+            ->selectRaw('COALESCE(SUM(amount), 0) as amount, COALESCE(SUM(opening_amount), 0) as opening')
+            ->first();
+
+        $current = max(round($payment - $rowPaid - ($lump->amount - $lump->opening), 2), 0);
+        $opening = max(round($this->remaining_payment - $lump->opening, 2), 0);
 
         return [
             'weight' => $weight,
             'payment' => $payment,
             'less' => $less,
-            'paid' => $paid,
-            'remaining' => max(round($payment - $paid, 2), 0),
+            'paid' => round($rowPaid + $lump->amount, 2),
+            'remaining' => $current,
+            'opening' => $opening,
+            'total_remaining' => round($current + $opening, 2),
         ];
     }
 
-    // Adds supply_remaining, the same number supplyTotals() gives, so a list can show and sort by it
+    // Adds supply_remaining and total_remaining, the same numbers supplyTotals() gives, so a list can show and sort by them
     public function scopeWithSupplyRemaining(Builder $query): void
     {
         $owed = '(SELECT COALESCE(SUM('.SupplyItem::PAYMENT_SQL.' - supply_items.paid_amount), 0) FROM supply_items'
             .' JOIN supplies ON supplies.id = supply_items.supply_id WHERE supply_items.customer_id = customers.id)'
-            .' - (SELECT COALESCE(SUM(amount), 0) FROM customer_payments'
+            .' - (SELECT COALESCE(SUM(amount - opening_amount), 0) FROM customer_payments'
             .' WHERE customer_payments.customer_id = customers.id AND customer_payments.supply_item_id IS NULL)';
 
-        $query->selectRaw("ROUND(CASE WHEN {$owed} > 0 THEN {$owed} ELSE 0 END, 2) as supply_remaining");
+        $opening = 'customers.remaining_payment - (SELECT COALESCE(SUM(opening_amount), 0) FROM customer_payments'
+            .' WHERE customer_payments.customer_id = customers.id AND customer_payments.supply_item_id IS NULL)';
+
+        $current = "(CASE WHEN {$owed} > 0 THEN {$owed} ELSE 0 END)";
+        $openingLeft = "(CASE WHEN {$opening} > 0 THEN {$opening} ELSE 0 END)";
+
+        $query->selectRaw("ROUND({$current}, 2) as supply_remaining")
+            ->selectRaw("ROUND({$current} + {$openingLeft}, 2) as total_remaining");
     }
 
-    // Every customer's remaining from supplyTotals() added up, without loading them one by one
-    public static function totalRemaining(): float
+    // Every customer's current remaining added up, without loading them one by one
+    public static function totalCurrentRemaining(): float
     {
         $rows = SupplyItem::join('supplies', 'supplies.id', '=', 'supply_items.supply_id')
             ->groupBy('supply_items.customer_id')
@@ -108,13 +125,28 @@ class Customer extends Model
 
         $lumpPayments = CustomerPayment::whereNull('supply_item_id')
             ->groupBy('customer_id')
-            ->selectRaw('customer_id, SUM(amount) as amount')
+            ->selectRaw('customer_id, SUM(amount - opening_amount) as amount')
             ->pluck('amount', 'customer_id');
 
         // Clamped per customer, so one who overpaid doesn't hide what another owes
         $remaining = $rows->sum(fn ($row) => max(round($row->due - $row->paid - ($lumpPayments[$row->customer_id] ?? 0), 2), 0));
 
         return round($remaining, 2);
+    }
+
+    // Current remaining plus what is left of every customer's entered remaining
+    public static function totalRemaining(): float
+    {
+        $openingPaid = CustomerPayment::whereNull('supply_item_id')
+            ->groupBy('customer_id')
+            ->selectRaw('customer_id, SUM(opening_amount) as amount')
+            ->pluck('amount', 'customer_id');
+
+        $opening = self::where('remaining_payment', '>', 0)
+            ->get(['id', 'remaining_payment'])
+            ->sum(fn ($customer) => max(round($customer->remaining_payment - ($openingPaid[$customer->id] ?? 0), 2), 0));
+
+        return round(self::totalCurrentRemaining() + $opening, 2);
     }
 
     public function supplyItems(): HasMany

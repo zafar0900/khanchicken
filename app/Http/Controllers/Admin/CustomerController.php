@@ -18,8 +18,8 @@ class CustomerController extends Controller
     public const SORTS = [
         'newest' => 'Newest first',
         'oldest' => 'Oldest first',
-        'highest' => 'Highest remaining',
-        'lowest' => 'Lowest remaining',
+        'highest' => 'Highest current remaining',
+        'lowest' => 'Lowest current remaining',
         'name' => 'Name A to Z',
     ];
 
@@ -47,8 +47,9 @@ class CustomerController extends Controller
         $data['filtering'] = $search !== '' || $sort !== 'newest';
         $data['sorts'] = self::SORTS;
         $data['totalCustomers'] = Customer::count();
-        // Same as each customer's own page: supplies still to be paid for
+        // Current remaining is what supplies still owe, total remaining adds what is left of the remaining entered with the customer
         $data['totalRemaining'] = Customer::totalRemaining();
+        $data['totalCurrentRemaining'] = Customer::totalCurrentRemaining();
 
         return view('admin.customers.index', $data);
     }
@@ -195,17 +196,21 @@ class CustomerController extends Controller
 
     private function validateCustomer(Request $request, ?Customer $customer = null): array
     {
+        // Payments already taken off the entered remaining can't be undone by lowering it
+        $alreadyPaid = $customer ? (float) $customer->payments()->sum('opening_amount') : 0;
+
         return $request->validate([
             'name' => 'required|string|max:255',
             'phone' => [
                 'required', 'string', 'max:20', 'regex:/^\+?[0-9\s-]{7,20}$/',
                 Rule::unique('customers', 'phone')->ignore($customer?->id),
             ],
-            'remaining_payment' => 'required|numeric|min:0|max:9999999999',
+            'remaining_payment' => 'required|numeric|min:'.$alreadyPaid.'|max:9999999999',
             'less_amount' => 'nullable|numeric|min:0|max:9999999999',
         ], [
             'phone.regex' => 'Enter a valid phone number, digits only.',
             'phone.unique' => 'A customer with this phone number already exists.',
+            'remaining_payment.min' => 'Rs '.number_format($alreadyPaid, 2).' of this remaining is already paid, it can\'t go lower than that.',
         ]);
     }
 

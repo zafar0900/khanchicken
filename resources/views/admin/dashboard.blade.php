@@ -9,7 +9,7 @@
         $stats = [
             ['label' => 'Total supply', 'value' => Format::weight($totalSupply), 'tone' => 'bg-navy-700', 'href' => route('admin.supplies.index'), 'icon' => 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z'],
             ['label' => 'Total customers', 'value' => number_format($customerCount), 'tone' => 'bg-ember-500', 'href' => route('admin.customers.index'), 'icon' => 'M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1m18 0v-1a4 4 0 0 0-3-3.87M14 4.13a4 4 0 0 1 0 7.75M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'],
-            ['label' => 'Total remaining', 'value' => Format::money($totalRemaining), 'tone' => 'bg-comb-500', 'icon' => 'M12 3v18m4-14H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7'],
+            ['label' => 'Total current remaining', 'value' => Format::money($totalRemaining), 'tone' => 'bg-comb-500', 'icon' => 'M12 3v18m4-14H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7'],
             ['label' => 'Total payments', 'value' => Format::money($totalPaid), 'tone' => 'bg-emerald-600', 'icon' => 'M2.5 8a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2V8Zm9.5 6.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z'],
         ];
     @endphp

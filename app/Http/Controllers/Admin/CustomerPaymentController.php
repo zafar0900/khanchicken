@@ -25,22 +25,25 @@ class CustomerPaymentController extends Controller
                 // Lock so two payments saved at once can't both fit under the same remaining
                 Customer::whereKey($customer->id)->lockForUpdate()->first();
 
-                $remaining = $customer->supplyTotals()['remaining'];
+                $totals = $customer->supplyTotals();
+                $amount = round($validatedData['amount'], 2);
 
-                if (round($validatedData['amount'], 2) > $remaining) {
+                if ($amount > $totals['total_remaining']) {
                     throw ValidationException::withMessages([
-                        'amount' => 'Payment can\'t be more than the remaining Rs '.number_format($remaining, 2).'.',
+                        'amount' => 'Payment can\'t be more than the total remaining Rs '.number_format($totals['total_remaining'], 2).'.',
                     ]);
                 }
 
+                // Supplies get paid off first, anything over that comes off the remaining entered with the customer
                 $payment = new CustomerPayment();
                 $payment->customer_id = $customer->id;
-                $payment->amount = $validatedData['amount'];
+                $payment->amount = $amount;
+                $payment->opening_amount = max(round($amount - $totals['remaining'], 2), 0);
                 $payment->save();
             });
 
-            $remaining = $customer->supplyTotals()['remaining'];
-            session()->flash('success', 'Payment of Rs '.number_format($validatedData['amount'], 2).' added, Rs '.number_format($remaining, 2).' remaining.');
+            $totals = $customer->supplyTotals();
+            session()->flash('success', 'Payment of Rs '.number_format($validatedData['amount'], 2).' added. Total remaining Rs '.number_format($totals['total_remaining'], 2).', current remaining Rs '.number_format($totals['remaining'], 2).'.');
 
             return response()->json([
                 'success' => true,

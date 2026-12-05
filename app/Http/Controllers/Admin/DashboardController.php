@@ -15,7 +15,7 @@ class DashboardController extends Controller
         $data['admin'] = Auth::user();
         $data['totalSupply'] = (float) Supply::sum('supply_weight');
         $data['customerCount'] = Customer::count();
-        $data['totalRemaining'] = Customer::totalRemaining();
+        $data['totalRemaining'] = Customer::totalCurrentRemaining();
         $data['totalPaid'] = SupplyItem::totalPaid();
 
         // In the order they were entered, first supply of the day on top

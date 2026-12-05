@@ -130,7 +130,14 @@ const addAlert = addModal.querySelector('[data-add-payment-alert]');
 const amountError = addModal.querySelector('[data-error="amount"]');
 const addLabel = addForm.querySelector('[data-add-payment-label]');
 const openAddButton = document.querySelector('[data-open-add-payment]');
-const totalRemaining = parseFloat(openAddButton.dataset.remaining);
+const currentRemaining = parseFloat(openAddButton.dataset.current);
+const totalRemaining = parseFloat(openAddButton.dataset.total);
+
+// Supplies are paid off first, so the current remaining drops before the rest of the total does
+function showAfter(amount) {
+    addModal.querySelector('[data-current-after]').textContent = money(Math.max(currentRemaining - amount, 0));
+    addModal.querySelector('[data-total-after]').textContent = money(Math.max(totalRemaining - amount, 0));
+}
 
 function clearAddErrors() {
     addAlert.classList.add('hidden');
@@ -145,7 +152,7 @@ function closeAddModal() {
 openAddButton.addEventListener('click', () => {
     addForm.reset();
     clearAddErrors();
-    addModal.querySelector('[data-remaining-after]').textContent = money(totalRemaining);
+    showAfter(0);
 
     addModal.showModal();
     gsap.fromTo(addModal, { y: 24, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out' });
@@ -161,9 +168,9 @@ amountInput.addEventListener('input', () => {
     const amount = parseFloat(amountInput.value) || 0;
     const over = amount > totalRemaining;
 
-    addModal.querySelector('[data-remaining-after]').textContent = money(Math.max(totalRemaining - amount, 0));
+    showAfter(amount);
     amountInput.classList.toggle('!border-comb-500', over);
-    amountError.textContent = over ? `Payment can't be more than the remaining Rs ${money(totalRemaining)}.` : '';
+    amountError.textContent = over ? `Payment can't be more than the total remaining Rs ${money(totalRemaining)}.` : '';
     amountError.classList.toggle('hidden', !over);
 });
 

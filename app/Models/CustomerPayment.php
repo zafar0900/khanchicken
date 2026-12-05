@@ -11,6 +11,7 @@ class CustomerPayment extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'opening_amount' => 'decimal:2',
         ];
     }
 

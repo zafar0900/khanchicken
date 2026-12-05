@@ -12,7 +12,7 @@
             ['key' => 'weight', 'label' => 'Supply weight', 'tone' => 'text-navy-800'],
             ['key' => 'supply', 'label' => 'Supply amount', 'tone' => 'text-navy-800'],
             ['key' => 'paid', 'label' => 'Paid', 'tone' => 'text-emerald-600'],
-            ['key' => 'remaining', 'label' => 'Remaining now', 'tone' => 'text-comb-500'],
+            ['key' => 'remaining', 'label' => 'Current remaining', 'tone' => 'text-comb-500'],
         ];
     @endphp
 

@@ -75,7 +75,8 @@ it('adds up the week across every customer and supply', function () {
         ->and($days['Tuesday, 8 Dec 2026'])->toMatchArray(['weight' => 500, 'supply_amount' => 150000, 'expired' => 20, 'expired_amount' => 6000, 'less' => 0, 'sales' => 3000, 'paid' => 0])
         ->and($days['Thursday, 10 Dec 2026']['paid'])->toEqual(1000)
         ->and($data['totals'])->toMatchArray(['weight' => 500, 'sales' => 3000, 'paid' => 1000])
-        ->and($data['remaining'])->toEqual(3000 + 15000 - 1000);
+        ->and($data['remaining'])->toEqual(3000 + 15000 - 1000)
+        ->and($data['total_remaining'])->toEqual(7000 + 3000 + 15000 - 1000);
 });
 
 it('adds up the supply amount and the less given to customers', function () {

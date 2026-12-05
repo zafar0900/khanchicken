@@ -409,7 +409,7 @@ it('shows supply, payment, remaining and paid totals in the top card', function 
     $this->putJson("/admin/supply-items/{$item->id}/paid", ['paid_amount' => '5000']);
 
     $this->get("/admin/customers/{$this->ahmed->customer_code}")
-        ->assertSeeInOrder(['Total supply', '50.00 kg', 'Total payment', 'Rs 14,500.00', 'Remaining payment', 'Rs 9,500.00', 'Total paid', 'Rs 5,000.00'])
+        ->assertSeeInOrder(['Total supply', '50.00 kg', 'Total payment', 'Rs 14,500.00', 'Current remaining', 'Rs 9,500.00', 'Total paid', 'Rs 5,000.00'])
         ->assertDontSee('Customer since');
 });
 
@@ -450,7 +450,7 @@ it('adds a payment that lowers only the total remaining', function () {
         ->and($item->fresh()->status())->toBe(SupplyItem::STATUS_PENDING);
 
     $this->get("/admin/customers/{$this->ahmed->customer_code}")
-        ->assertSeeInOrder(['Remaining payment', 'Rs 4,000.00', 'Total paid', 'Rs 10,500.00'])
+        ->assertSeeInOrder(['Current remaining', 'Rs 4,000.00', 'Total paid', 'Rs 10,500.00'])
         ->assertSee('Add payment');
 });
 

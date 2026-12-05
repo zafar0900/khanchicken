@@ -94,7 +94,8 @@ class AnalyticsController extends Controller
             'to' => $period->to(),
             'period' => $period->description(),
             ...$period->summarise($buckets, self::FIELDS),
-            'remaining' => Customer::totalRemaining(),
+            'remaining' => Customer::totalCurrentRemaining(),
+            'total_remaining' => Customer::totalRemaining(),
         ];
     }
 }

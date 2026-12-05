@@ -16,7 +16,8 @@
             ['key' => 'less', 'label' => 'Total less', 'tone' => 'text-ember-600'],
             ['key' => 'sales', 'label' => 'Sales', 'tone' => 'text-navy-800'],
             ['key' => 'paid', 'label' => 'Payments received', 'tone' => 'text-emerald-600'],
-            ['key' => 'remaining', 'label' => 'Remaining now', 'tone' => 'text-comb-500'],
+            ['key' => 'remaining', 'label' => 'Current remaining', 'tone' => 'text-comb-500'],
+            ['key' => 'total_remaining', 'label' => 'Total remaining', 'tone' => 'text-comb-500'],
         ];
     @endphp
 

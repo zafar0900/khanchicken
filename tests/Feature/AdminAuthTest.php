@@ -72,7 +72,7 @@ it('shows the dashboard with only the welcome and the four totals', function () 
         ->get('/admin/dashboard')
         ->assertOk()
         ->assertSee('Welcome back, Admin')
-        ->assertSeeInOrder(['Total supply', 'Total customers', 'Total remaining', 'Total payments'])
+        ->assertSeeInOrder(['Total supply', 'Total customers', 'Total current remaining', 'Total payments'])
         ->assertDontSee('You are still using the default password')
         ->assertDontSee('Admins');
 });

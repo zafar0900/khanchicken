@@ -8,13 +8,13 @@
 
 @section('content')
     @php
-        $paid = $totals['remaining'] == 0 && $customer->remaining_payment == 0;
+        $paid = $totals['total_remaining'] == 0;
         $details = [
             ['label' => 'Total supply', 'value' => number_format($totals['weight'], 2).' kg'],
             ['label' => 'Total payment', 'value' => 'Rs '.number_format($totals['payment'], 2)],
-            ['label' => 'Remaining payment', 'value' => 'Rs '.number_format($totals['remaining'], 2), 'tone' => $totals['remaining'] > 0 ? 'text-comb-500' : 'text-emerald-600'],
+            ['label' => 'Current remaining', 'value' => 'Rs '.number_format($totals['remaining'], 2), 'tone' => $totals['remaining'] > 0 ? 'text-comb-500' : 'text-emerald-600'],
+            ['label' => 'Total remaining', 'value' => 'Rs '.number_format($totals['total_remaining'], 2), 'tone' => $totals['total_remaining'] > 0 ? 'text-comb-500' : 'text-emerald-600'],
             ['label' => 'Total paid', 'value' => 'Rs '.number_format($totals['paid'], 2), 'tone' => 'text-emerald-600'],
-            ['label' => 'Opening balance', 'value' => 'Rs '.number_format($customer->remaining_payment, 2)],
             ['label' => 'Total less', 'value' => 'Rs '.number_format($totals['less'], 2)],
             ['label' => 'Phone', 'value' => $customer->phone, 'href' => 'tel:'.preg_replace('/[^0-9+]/', '', $customer->phone)],
             ['label' => 'Login email', 'value' => $customer->user->email, 'wide' => true],
@@ -71,9 +71,9 @@
         </dl>
 
         <div class="flex shrink-0 gap-2 lg:w-36 lg:flex-col">
-            <button type="button" data-open-add-payment data-remaining="{{ $totals['remaining'] }}" aria-label="Add payment for {{ $customer->user->name }}"
+            <button type="button" data-open-add-payment data-current="{{ $totals['remaining'] }}" data-total="{{ $totals['total_remaining'] }}" aria-label="Add payment for {{ $customer->user->name }}"
                     class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-lg shadow-emerald-600/20 transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-navy-100 disabled:text-navy-700/50 disabled:shadow-none"
-                    @disabled($totals['remaining'] == 0)>
+                    @disabled($totals['total_remaining'] == 0)>
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path stroke-linecap="round" d="M6 9.5v5m12-5v5"/></svg>
                 Add payment
             </button>
@@ -131,7 +131,7 @@
                             <th scope="col" class="px-4 py-3.5 text-right font-semibold">Less</th>
                             <th scope="col" class="px-4 py-3.5 text-right font-semibold">Payment</th>
                             <th scope="col" class="px-4 py-3.5 text-right font-semibold">Paid</th>
-                            <th scope="col" class="px-4 py-3.5 text-right font-semibold">Remaining</th>
+                            <th scope="col" class="px-4 py-3.5 text-right font-semibold">Current remaining</th>
                             <th scope="col" class="px-4 py-3.5 font-semibold">Status</th>
                             <th scope="col" class="px-4 py-3.5 text-center font-semibold">Action</th>
                         </tr>
@@ -202,6 +202,7 @@
                             <th scope="col" class="px-4 py-3.5 font-semibold">#</th>
                             <th scope="col" class="px-4 py-3.5 font-semibold">Date</th>
                             <th scope="col" class="px-4 py-3.5 font-semibold">Time</th>
+                            <th scope="col" class="px-4 py-3.5 font-semibold">Paid towards</th>
                             <th scope="col" class="px-4 py-3.5 text-right font-semibold">Amount</th>
                         </tr>
                     </thead>
@@ -211,6 +212,15 @@
                                 <td class="px-4 py-3.5 text-navy-700/60">{{ $payments->total() - $payments->firstItem() - $loop->index + 1 }}</td>
                                 <td class="px-4 py-3.5 font-semibold text-navy-800">{{ $payment->created_at->format('j M Y') }}</td>
                                 <td class="px-4 py-3.5 text-navy-700">{{ $payment->created_at->format('g:i A') }}</td>
+                                <td class="px-4 py-3.5 text-navy-700">
+                                    @if ($payment->opening_amount == 0)
+                                        Supplies
+                                    @elseif ($payment->opening_amount == $payment->amount)
+                                        Earlier remaining
+                                    @else
+                                        Supplies Rs {{ number_format($payment->amount - $payment->opening_amount, 2) }} &middot; Earlier remaining Rs {{ number_format($payment->opening_amount, 2) }}
+                                    @endif
+                                </td>
                                 <td class="px-4 py-3.5 text-right font-semibold text-emerald-600">Rs {{ number_format($payment->amount, 2) }}</td>
                             </tr>
                         @endforeach
@@ -234,7 +244,7 @@
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <h2 id="add-payment-title" class="font-display text-2xl font-bold">Add payment</h2>
-                    <p class="mt-1 text-sm text-navy-700/60">Money {{ $customer->user->name }} paid against the total remaining.</p>
+                    <p class="mt-1 text-sm text-navy-700/60">Goes to the current remaining first, anything over that comes off the total remaining.</p>
                 </div>
                 <button type="button" data-close-add-payment aria-label="Close" class="rounded-full p-1.5 text-navy-300 hover:bg-navy-50 hover:text-navy-800">
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
@@ -247,7 +257,7 @@
                 <label for="amount" class="text-sm font-semibold">Amount</label>
                 <div class="relative">
                     <span class="pointer-events-none absolute bottom-0 left-4 top-2 flex items-center text-sm font-semibold text-navy-700/60">Rs</span>
-                    <input id="amount" name="amount" type="number" inputmode="decimal" min="0" step="0.01" max="{{ $totals['remaining'] }}"
+                    <input id="amount" name="amount" type="number" inputmode="decimal" min="0" step="0.01" max="{{ $totals['total_remaining'] }}"
                            class="mt-2 w-full rounded-2xl border border-navy-100 py-3 pl-12 pr-4 outline-none transition focus:border-ember-500 focus:ring-4 focus:ring-ember-300/40" placeholder="0.00">
                 </div>
                 <p data-error="amount" class="mt-1.5 hidden text-sm text-comb-500"></p>
@@ -255,12 +265,20 @@
 
             <dl class="mt-5 space-y-1.5 rounded-2xl bg-navy-50 px-4 py-3 text-sm">
                 <div class="flex justify-between">
-                    <dt class="text-navy-700/70">Total remaining</dt>
+                    <dt class="text-navy-700/70">Current remaining</dt>
                     <dd class="font-semibold text-navy-800">Rs {{ number_format($totals['remaining'], 2) }}</dd>
                 </div>
                 <div class="flex justify-between">
-                    <dt class="text-navy-700/70">Remaining after</dt>
-                    <dd class="font-semibold text-comb-500">Rs <span data-remaining-after>{{ number_format($totals['remaining'], 2) }}</span></dd>
+                    <dt class="text-navy-700/70">Total remaining</dt>
+                    <dd class="font-semibold text-navy-800">Rs {{ number_format($totals['total_remaining'], 2) }}</dd>
+                </div>
+                <div class="flex justify-between border-t border-navy-100 pt-1.5">
+                    <dt class="text-navy-700/70">Current remaining after</dt>
+                    <dd class="font-semibold text-comb-500">Rs <span data-current-after>{{ number_format($totals['remaining'], 2) }}</span></dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-navy-700/70">Total remaining after</dt>
+                    <dd class="font-semibold text-comb-500">Rs <span data-total-after>{{ number_format($totals['total_remaining'], 2) }}</span></dd>
                 </div>
             </dl>
 

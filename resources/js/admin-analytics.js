@@ -32,6 +32,7 @@ function render(analytics) {
         document.querySelector(`[data-stat="${key}"]`).textContent = money(analytics.totals[key]);
     });
     document.querySelector('[data-stat="remaining"]').textContent = money(analytics.remaining);
+    document.querySelector('[data-stat="total_remaining"]').textContent = money(analytics.total_remaining);
 
     fillTable(tableBody, analytics.buckets, [
         (bucket) => weight(bucket.weight),

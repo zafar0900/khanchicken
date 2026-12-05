@@ -10,7 +10,8 @@
     @php
         $stats = [
             ['label' => 'Total customers', 'value' => number_format($totalCustomers), 'tone' => 'bg-ember-500', 'icon' => 'M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1m18 0v-1a4 4 0 0 0-3-3.87M14 4.13a4 4 0 0 1 0 7.75M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'],
-            ['label' => 'Total remaining', 'value' => 'Rs '.number_format($totalRemaining, 2), 'tone' => 'bg-comb-500', 'icon' => 'M12 3v18m4-14H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7'],
+            ['label' => 'Total remaining', 'value' => 'Rs '.number_format($totalRemaining, 2), 'tone' => 'bg-navy-700', 'icon' => 'M12 3v18m4-14H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7'],
+            ['label' => 'Total current remaining', 'value' => 'Rs '.number_format($totalCurrentRemaining, 2), 'tone' => 'bg-comb-500', 'icon' => 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z'],
         ];
     @endphp
 
@@ -23,7 +24,7 @@
         </button>
     </div>
 
-    <section class="mt-6 grid gap-5 sm:grid-cols-2" aria-label="Customer summary">
+    <section class="mt-6 grid gap-5 sm:grid-cols-3" aria-label="Customer summary">
         @foreach ($stats as $stat)
             <article data-animate class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy-100">
                 <div class="flex items-center justify-between">
@@ -107,7 +108,8 @@
                             <th scope="col" class="px-3.5 py-3.5 font-semibold">Phone</th>
                             <th scope="col" class="px-3.5 py-3.5 font-semibold">Email</th>
                             <th scope="col" class="px-3.5 py-3.5 font-semibold">Password</th>
-                            <th scope="col" class="px-3.5 py-3.5 text-right font-semibold">Remaining</th>
+                            <th scope="col" class="px-3.5 py-3.5 text-right font-semibold">Total remaining</th>
+                            <th scope="col" class="px-3.5 py-3.5 text-right font-semibold">Current remaining</th>
                             <th scope="col" class="px-3.5 py-3.5 text-right font-semibold">Less</th>
                             <th scope="col" class="px-3.5 py-3.5 text-center font-semibold">Action</th>
                         </tr>
@@ -121,6 +123,7 @@
                                 <td class="px-3.5 py-3.5 text-navy-700">{{ $customer->phone }}</td>
                                 <td class="px-3.5 py-3.5 text-navy-700">{{ $customer->user->email }}</td>
                                 <td class="px-3.5 py-3.5 font-mono text-navy-800">{{ $customer->login_password }}</td>
+                                <td @class(['px-3.5 py-3.5 text-right font-semibold', 'text-navy-800' => $customer->total_remaining > 0, 'text-emerald-600' => $customer->total_remaining == 0])>Rs {{ number_format($customer->total_remaining, 2) }}</td>
                                 <td @class([
                                     'px-3.5 py-3.5 text-right font-semibold',
                                     'text-comb-500' => $customer->supply_remaining > 0,
