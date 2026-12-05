@@ -93,6 +93,24 @@ class SupplyItem extends Model
         ];
     }
 
+    // What the customer's mobile app gets for one supply
+    public function apiData(): array
+    {
+        return [
+            'id' => $this->id,
+            'date' => $this->supply->supply_date->toDateString(),
+            'weight' => (float) $this->weight,
+            'supply_rate' => (float) $this->supply->supply_rate,
+            'less' => (float) $this->less_amount,
+            'rate' => $this->rate(),
+            'less_total' => $this->lessTotal(),
+            'payment' => $this->payment(),
+            'paid' => (float) $this->paid_amount,
+            'remaining' => $this->remaining(),
+            'status' => $this->status(),
+        ];
+    }
+
     public function editData(): array
     {
         return [

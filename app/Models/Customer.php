@@ -47,6 +47,19 @@ class Customer extends Model
         ];
     }
 
+    // What the customer's mobile app shows on the profile, never the password
+    public function profileData(): array
+    {
+        return [
+            'id' => $this->customer_code,
+            'name' => $this->user->name,
+            'email' => $this->user->email,
+            'phone' => $this->phone,
+            'less' => (float) $this->less_amount,
+            'joined' => $this->created_at?->toDateString(),
+        ];
+    }
+
     // Matches customer ID, name, email and phone
     public function scopeSearch(Builder $query, string $search): void
     {
