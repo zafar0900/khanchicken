@@ -1,0 +1,1 @@
+function a(){const e=document.querySelector("[data-menu-toggle]"),t=document.querySelector("[data-mobile-menu]");e?.addEventListener("click",()=>{const n=t.classList.toggle("hidden")===!1;e.setAttribute("aria-expanded",n)}),t?.querySelectorAll("a").forEach(n=>{n.addEventListener("click",()=>{t.classList.add("hidden"),e.setAttribute("aria-expanded",!1)})})}export{a as i};
