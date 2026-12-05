@@ -92,7 +92,7 @@ it('lists customers in the table', function () {
         ->assertSee('100001')
         ->assertSee('Ahmed Khan')
         ->assertSee('ahmedkhan.100001@khanchicken.com')
-        ->assertSee('Rs 1,500.50');
+        ->assertDontSee('Rs 1,500.50');
 });
 
 it('does not let customers into the admin customers page', function () {
@@ -121,7 +121,7 @@ it('shows the password and summary cards on the customers page', function () {
         ->assertOk()
         ->assertSee(Customer::first()->login_password)
         ->assertDontSee('Add customers and keep track of what they still owe')
-        ->assertSeeInOrder(['Total customers', '2', 'Total remaining', 'Rs 1,500.50'])
+        ->assertSeeInOrder(['Total customers', '2', 'Total remaining', 'Rs 0.00'])
         ->assertDontSee('>Payment pending</h2>', false)
         ->assertDontSee('>Fully paid</h2>', false);
 });
@@ -226,6 +226,17 @@ function seedCustomers($test): void
     $test->postJson('/admin/customers', customerData(['name' => 'Sana Malik', 'phone' => '0333 9876543', 'remaining_payment' => '24750']));
 }
 
+// 300 a kg, so the customer owes weight x 300
+function supplyTo($test, string $name, float $weight): void
+{
+    $test->postJson('/admin/supplies', [
+        'supply_date' => now()->toDateString(), 'driver_name' => 'Usman', 'supply_rate' => '300',
+        'supply_weight' => '500', 'farmer_name' => 'Rashid', 'farmer_rate' => '250',
+    ]);
+    $customer = Customer::whereRelation('user', 'name', $name)->first();
+    $test->postJson('/admin/supplies/'.\App\Models\Supply::latest('id')->value('id').'/items', ['customer_id' => $customer->id, 'weight' => $weight, 'less_amount' => '0']);
+}
+
 function namesOn($response): array
 {
     return $response->viewData('customers')->getCollection()->map(fn ($c) => $c->user->name)->all();
@@ -265,11 +276,30 @@ it('returns only the results block for the live search', function () {
 
 it('sorts customers', function () {
     seedCustomers($this);
+    supplyTo($this, 'Sana Malik', 30);
+    supplyTo($this, 'Ahmed Khan', 10);
 
     expect(namesOn($this->get('/admin/customers?sort=oldest')))->toBe(['Ahmed Khan', 'Bilal Hussain', 'Sana Malik'])
         ->and(namesOn($this->get('/admin/customers?sort=highest')))->toBe(['Sana Malik', 'Ahmed Khan', 'Bilal Hussain'])
         ->and(namesOn($this->get('/admin/customers?sort=lowest')))->toBe(['Bilal Hussain', 'Ahmed Khan', 'Sana Malik'])
         ->and(namesOn($this->get('/admin/customers?sort=name&search=a')))->toBe(['Ahmed Khan', 'Bilal Hussain', 'Sana Malik']);
+});
+
+it('shows what each customer still owes for supplies, like their own page', function () {
+    seedCustomers($this);
+    supplyTo($this, 'Bilal Hussain', 90);
+    $bilal = Customer::whereRelation('user', 'name', 'Bilal Hussain')->first();
+    $this->postJson("/admin/customers/{$bilal->customer_code}/payments", ['amount' => '2000']);
+
+    // 90 kg x 300 = 27,000, less the 2,000 paid. The opening 1,500 and 24,750 are not supplies
+    $response = $this->get('/admin/customers');
+    $remaining = $response->viewData('customers')->getCollection()->mapWithKeys(fn ($c) => [$c->user->name => (float) $c->supply_remaining])->all();
+
+    expect($remaining)->toBe(['Sana Malik' => 0.0, 'Bilal Hussain' => 25000.0, 'Ahmed Khan' => 0.0])
+        ->and($bilal->supplyTotals()['remaining'])->toEqual(25000)
+        ->and($response->viewData('totalRemaining'))->toEqual(25000);
+
+    $response->assertSee('Rs 25,000.00');
 });
 
 it('searches by name and shows a no match message', function () {
@@ -319,7 +349,7 @@ it('saves, updates and shows the less amount', function () {
     $this->putJson("/admin/customers/{$customer->customer_code}", customerData(['less_amount' => '75.5']))->assertOk();
 
     expect($customer->fresh()->less_amount)->toBe('75.50');
-    $this->get("/admin/customers/{$customer->customer_code}")->assertSee('Rs 75.50');
+    $this->get('/admin/customers')->assertSee('Rs 75.50');
 });
 
 it('rejects a negative or non numeric less amount', function () {

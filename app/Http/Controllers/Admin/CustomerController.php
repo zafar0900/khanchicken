@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Models\SupplyItem;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,31 +28,16 @@ class CustomerController extends Controller
         $search = trim((string) $request->query('search', ''));
         $sort = array_key_exists($request->query('sort'), self::SORTS) ? $request->query('sort') : 'newest';
 
-        $query = Customer::with('user')->select('customers.*');
+        $query = Customer::with('user')->select('customers.*')->withSupplyRemaining();
 
         if ($search !== '') {
-            $like = '%'.addcslashes($search, '%_\\').'%';
-            $digits = preg_replace('/\D/', '', $search);
-
-            // Every email ends in @khanchicken.com, so only search the part before the @
-            // unless the admin typed an @ themselves
-            $emailLike = str_contains($search, '@') ? $like : $like.'@%';
-
-            $query->where(function ($q) use ($like, $emailLike, $digits) {
-                $q->where('customer_code', 'like', $like)
-                    ->orWhereHas('user', fn ($user) => $user->where('name', 'like', $like)->orWhere('email', 'like', $emailLike));
-
-                // Match phones whether or not the admin types the spaces and dashes
-                if ($digits !== '') {
-                    $q->orWhereRaw("REPLACE(REPLACE(phone, ' ', ''), '-', '') like ?", ['%'.$digits.'%']);
-                }
-            });
+            $query->search($search);
         }
 
         match ($sort) {
             'oldest' => $query->oldest('customers.id'),
-            'highest' => $query->orderByDesc('remaining_payment')->latest('customers.id'),
-            'lowest' => $query->orderBy('remaining_payment')->latest('customers.id'),
+            'highest' => $query->orderByDesc('supply_remaining')->latest('customers.id'),
+            'lowest' => $query->orderBy('supply_remaining')->latest('customers.id'),
             'name' => $query->join('users', 'users.id', '=', 'customers.user_id')->orderBy('users.name'),
             default => $query->latest('customers.id'),
         };
@@ -61,14 +47,45 @@ class CustomerController extends Controller
         $data['filtering'] = $search !== '' || $sort !== 'newest';
         $data['sorts'] = self::SORTS;
         $data['totalCustomers'] = Customer::count();
-        $data['totalRemaining'] = Customer::sum('remaining_payment');
+        // Same as each customer's own page: supplies still to be paid for
+        $data['totalRemaining'] = Customer::totalRemaining();
 
         return view('admin.customers.index', $data);
     }
 
-    public function show(Customer $customer)
+    public const TABS = [
+        'supplies' => 'Supplies',
+        'payments' => 'Other payments',
+    ];
+
+    public function show(Request $request, Customer $customer)
     {
         $data['customer'] = $customer->load('user');
+
+        $data['totals'] = $customer->supplyTotals();
+
+        // Anything still owed goes on top, fully paid supplies sink to the bottom
+        $data['items'] = $customer->supplyItems()
+            ->join('supplies', 'supplies.id', '=', 'supply_items.supply_id')
+            ->select('supply_items.*')
+            ->with('supply')
+            ->orderByRaw('supply_items.paid_amount >= '.SupplyItem::PAYMENT_SQL)
+            ->orderByDesc('supplies.supply_date')
+            ->latest('supply_items.id')
+            ->paginate(10)
+            ->appends('tab', 'supplies');
+
+        // Payments added against the total with Add payment, not the ones marked on a single supply
+        $data['payments'] = $customer->payments()
+            ->whereNull('supply_item_id')
+            ->latest()
+            ->latest('id')
+            ->paginate(10, ['*'], 'payments_page')
+            ->appends('tab', 'payments');
+
+        $data['otherPaid'] = (float) $customer->payments()->whereNull('supply_item_id')->sum('amount');
+        $data['tabs'] = self::TABS;
+        $data['tab'] = array_key_exists($request->query('tab'), self::TABS) ? $request->query('tab') : 'supplies';
 
         return view('admin.customers.show', $data);
     }

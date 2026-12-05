@@ -67,12 +67,14 @@ it('keeps logged in customers out of the admin panel', function () {
     $this->assertGuest();
 });
 
-it('shows the dashboard and default password warning to the admin', function () {
+it('shows the dashboard with only the welcome and the four totals', function () {
     $this->actingAs(admin())
         ->get('/admin/dashboard')
         ->assertOk()
         ->assertSee('Welcome back, Admin')
-        ->assertSee('You are still using the default password');
+        ->assertSeeInOrder(['Total supply', 'Total customers', 'Total remaining', 'Total payments'])
+        ->assertDontSee('You are still using the default password')
+        ->assertDontSee('Admins');
 });
 
 it('redirects a logged in admin away from the login page', function () {

@@ -17,7 +17,7 @@
     <div data-animate class="flex items-center justify-between gap-4">
         <h1 class="font-display text-3xl font-extrabold text-navy-800 sm:text-4xl">Customers</h1>
 
-        <button type="button" data-open-customer-modal class="btn-primary shrink-0 !px-5 !py-3 text-sm">
+        <button type="button" data-open-record-modal class="btn-primary shrink-0 !px-5 !py-3 text-sm">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14m7-7H5"/></svg>
             Add customer
         </button>
@@ -56,7 +56,7 @@
             <div class="flex gap-3">
                 <div class="relative flex-1 sm:w-52 sm:flex-none">
                     <label for="sort" class="sr-only">Sort by</label>
-                    <select id="sort" name="sort" class="{{ $selectClass }}">
+                    <select id="sort" name="sort" data-default="newest" class="{{ $selectClass }}">
                         @foreach ($sorts as $value => $label)
                             <option value="{{ $value }}" @selected($filters['sort'] === $value)>{{ $label }}</option>
                         @endforeach
@@ -115,7 +115,7 @@
                     <tbody class="divide-y divide-navy-100">
                         @foreach ($customers as $customer)
                             <tr class="transition-colors hover:bg-cream"
-                                data-customer="{{ json_encode($customer->actionData()) }}">
+                                data-record="{{ json_encode($customer->actionData()) }}">
                                 <td class="px-3.5 py-3.5 font-mono font-semibold text-navy-800">{{ $customer->customer_code }}</td>
                                 <td class="px-3.5 py-3.5 font-semibold text-navy-800">{{ $customer->user->name }}</td>
                                 <td class="px-3.5 py-3.5 text-navy-700">{{ $customer->phone }}</td>
@@ -123,9 +123,9 @@
                                 <td class="px-3.5 py-3.5 font-mono text-navy-800">{{ $customer->login_password }}</td>
                                 <td @class([
                                     'px-3.5 py-3.5 text-right font-semibold',
-                                    'text-comb-500' => $customer->remaining_payment > 0,
-                                    'text-emerald-600' => $customer->remaining_payment == 0,
-                                ])>Rs {{ number_format($customer->remaining_payment, 2) }}</td>
+                                    'text-comb-500' => $customer->supply_remaining > 0,
+                                    'text-emerald-600' => $customer->supply_remaining == 0,
+                                ])>Rs {{ number_format($customer->supply_remaining, 2) }}</td>
                                 <td class="px-3.5 py-3.5 text-right font-semibold text-navy-700">Rs {{ number_format($customer->less_amount, 2) }}</td>
                                 <td class="px-3.5 py-3.5">
                                     <div class="flex items-center justify-center gap-0.5">

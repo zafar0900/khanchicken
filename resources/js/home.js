@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createLogoParticles } from './scenes/logo-particles';
+import { initSiteNav } from './site-nav';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -96,17 +97,4 @@ if (!reduceMotion) {
     });
 }
 
-const menuButton = document.querySelector('[data-menu-toggle]');
-const mobileMenu = document.querySelector('[data-mobile-menu]');
-
-menuButton?.addEventListener('click', () => {
-    const open = mobileMenu.classList.toggle('hidden') === false;
-    menuButton.setAttribute('aria-expanded', open);
-});
-
-mobileMenu?.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-        mobileMenu.classList.add('hidden');
-        menuButton.setAttribute('aria-expanded', false);
-    });
-});
+initSiteNav();

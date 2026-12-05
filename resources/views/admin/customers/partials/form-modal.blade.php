@@ -3,9 +3,9 @@
 @endphp
 
 {{-- Add and edit share this modal, the script switches the title, URL and method --}}
-<dialog data-customer-modal aria-labelledby="customer-modal-title"
+<dialog data-record-modal aria-labelledby="customer-modal-title"
         class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-3xl bg-white p-0 text-navy-800 shadow-2xl backdrop:bg-navy-900/60 backdrop:backdrop-blur-sm">
-    <form data-customer-form action="{{ route('admin.customers.store') }}" data-store-url="{{ route('admin.customers.store') }}" method="POST" novalidate class="p-6 sm:p-8">
+    <form data-record-form action="{{ route('admin.customers.store') }}" data-store-url="{{ route('admin.customers.store') }}" method="POST" novalidate class="p-6 sm:p-8">
         @csrf
         <input type="hidden" name="_method" value="PUT" disabled data-method-field>
 

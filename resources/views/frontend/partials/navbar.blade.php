@@ -1,9 +1,9 @@
 @php
     $links = [
-        ['label' => 'Our cuts', 'href' => '#cuts'],
-        ['label' => 'Why Khan', 'href' => '#why'],
-        ['label' => 'How it works', 'href' => '#how'],
-        ['label' => 'App', 'href' => '#app'],
+        ['label' => 'Our cuts', 'href' => route('home').'#cuts'],
+        ['label' => 'Why Khan', 'href' => route('home').'#why'],
+        ['label' => 'How it works', 'href' => route('home').'#how'],
+        ['label' => 'App', 'href' => route('home').'#app'],
     ];
 @endphp
 
@@ -23,7 +23,7 @@
             @if (auth()->user()?->isAdmin())
                 <a href="{{ route('admin.dashboard') }}" class="btn-ghost !py-2.5">Dashboard</a>
             @endif
-            <a href="#cuts" class="btn-primary !py-3">Order now</a>
+            <a href="{{ route('home') }}#cuts" class="btn-primary !py-3">Order now</a>
         </div>
 
         <button type="button" data-menu-toggle aria-expanded="false" aria-label="Open menu" class="rounded-full p-2 text-navy-700 md:hidden">

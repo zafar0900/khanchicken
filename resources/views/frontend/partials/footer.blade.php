@@ -10,9 +10,10 @@
         <div>
             <h3 class="font-display text-lg font-bold text-white">Explore</h3>
             <ul class="mt-4 space-y-2 text-sm">
-                <li><a href="#cuts" class="hover:text-ember-400">Our cuts</a></li>
-                <li><a href="#why" class="hover:text-ember-400">Why Khan</a></li>
-                <li><a href="#how" class="hover:text-ember-400">How it works</a></li>
+                <li><a href="{{ route('home') }}#cuts" class="hover:text-ember-400">Our cuts</a></li>
+                <li><a href="{{ route('home') }}#why" class="hover:text-ember-400">Why Khan</a></li>
+                <li><a href="{{ route('home') }}#how" class="hover:text-ember-400">How it works</a></li>
+                <li><a href="{{ route('customers') }}" @class(['hover:text-ember-400', 'font-semibold text-ember-400' => request()->routeIs('customers')])>Customers</a></li>
             </ul>
         </div>
 
